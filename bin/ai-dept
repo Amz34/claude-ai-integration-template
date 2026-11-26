@@ -1,0 +1,12 @@
+#!/usr/bin/env python3
+"""Executable entrypoint for ai-dept CLI."""
+import sys
+import os
+
+repo_root = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+sys.path.insert(0, repo_root)
+
+from cli.main import cli
+
+if __name__ == "__main__":
+    cli()

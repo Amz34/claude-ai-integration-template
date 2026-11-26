@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "claude-ai-integration-dept"
+version = "2.0.0"
+description = "Enterprise AI Integration Department Engine & Multi-Agent Mesh"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "pydantic>=2.0",
+    "rich>=13.0",
+    "click>=8.0",
+    "pytest>=7.0"
+]
+
+[project.scripts]
+ai-dept = "cli.main:cli"

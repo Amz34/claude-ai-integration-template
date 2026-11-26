@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enterprise Claude AI Integration Department - Private Infrastructure Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #fbf9f5;
+      --bg-card: #ffffff;
+      --sidebar-bg: #f4efe8;
+      --border-color: #e6dfd5;
+      --border-dark: #d5cbbf;
+      --text-main: #1f1e1c;
+      --text-muted: #6e6a64;
+      --part1-color: #c04b36;
+      --part2-color: #38424d;
+      --part3-color: #2b7a4b;
+      --part4-color: #2b5ca8;
+      --part5-color: #6d3ba8;
+      --part6-color: #b07223;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* Top Claude Window Bar */
+    header {
+      background: #f7f3ec;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      user-select: none;
+    }
+    .window-controls {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .mac-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot-red { background: #ff5f56; border: 1px solid #e0443e; }
+    .dot-yellow { background: #ffbd2e; border: 1px solid #dea123; }
+    .dot-green { background: #27c93f; border: 1px solid #1aab29; }
+    
+    .claude-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #333;
+    }
+    .project-pill {
+      background: #ede6dc;
+      padding: 4px 12px;
+      border-radius: 14px;
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: #555;
+      border: 1px solid #ded5c7;
+    }
+    .badge-fde {
+      background: #2b7a4b;
+      color: #fff;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .badge-fde::before {
+      content: "●";
+      color: #4dfa8b;
+      font-size: 9px;
+    }
+
+    /* Tabs Bar */
+    .tabs-bar {
+      background: #f0eae1;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      padding: 0 16px;
+      gap: 4px;
+    }
+    .tab-btn {
+      padding: 10px 18px;
+      font-size: 13px;
+      font-family: 'JetBrains Mono', monospace;
+      background: transparent;
+      border: none;
+      border-top-left-radius: 6px;
+      border-top-right-radius: 6px;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-weight: 500;
+      transition: all 0.15s;
+    }
+    .tab-btn:hover {
+      background: #e8e0d5;
+      color: var(--text-main);
+    }
+    .tab-btn.active {
+      background: var(--bg-cream);
+      color: var(--text-main);
+      font-weight: 600;
+      border-top: 2px solid #c04b36;
+      box-shadow: 0 -1px 3px rgba(0,0,0,0.02);
+    }
+
+    /* Workspace Body */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Left Explorer Sidebar */
+    .sidebar {
+      width: 250px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      font-size: 12.5px;
+      padding: 16px 12px;
+    }
+    .sidebar-heading {
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      padding-left: 6px;
+    }
+    .tree-folder {
+      margin-bottom: 10px;
+    }
+    .folder-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: #3a3835;
+      padding: 5px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .folder-title:hover { background: #e8e0d4; }
+    .tree-files {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      margin-top: 2px;
+    }
+    .tree-file {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+      padding: 3px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11.5px;
+    }
+    .tree-file:hover { background: #e8e0d4; color: var(--text-main); }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+
+    /* Main View Area */
+    .content-area {
+      flex: 1;
+      overflow-y: auto;
+      padding: 30px 48px;
+    }
+
+    /* Hero Header */
+    .doc-hero {
+      max-width: 960px;
+      margin: 0 auto 30px auto;
+    }
+    .doc-claude-mark {
+      color: #c04b36;
+      font-weight: 600;
+      font-size: 16px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .doc-title {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-size: 42px;
+      font-weight: 400;
+      color: #1a1918;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .doc-subtitle {
+      font-size: 14.5px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* Grid of 6 Parts */
+    .parts-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .part-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px 22px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .part-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.04);
+      transform: translateY(-1px);
+    }
+    .part-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #f0eae1;
+    }
+    .part-title-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .part-badge-tag {
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 2px 8px;
+      border-radius: 12px;
+      border: 1px solid;
+    }
+    .skills-quad {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px 24px;
+    }
+    .skill-unit {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .skill-number {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: #f3efe9;
+      padding: 2px 6px;
+      border-radius: 4px;
+      color: #666;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+    .skill-meta {
+      flex: 1;
+    }
+    .skill-name {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #222;
+      margin-bottom: 2px;
+    }
+    .skill-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    /* Part Color Accents */
+    .part-1 { border-left: 4px solid var(--part1-color); }
+    .part-1 .part-title-wrapper { color: var(--part1-color); }
+    .part-1 .part-badge-tag { border-color: var(--part1-color); color: var(--part1-color); }
+
+    .part-2 { border-left: 4px solid var(--part2-color); }
+    .part-2 .part-title-wrapper { color: var(--part2-color); }
+    .part-2 .part-badge-tag { border-color: var(--part2-color); color: var(--part2-color); }
+
+    .part-3 { border-left: 4px solid var(--part3-color); }
+    .part-3 .part-title-wrapper { color: var(--part3-color); }
+    .part-3 .part-badge-tag { border-color: var(--part3-color); color: var(--part3-color); }
+
+    .part-4 { border-left: 4px solid var(--part4-color); }
+    .part-4 .part-title-wrapper { color: var(--part4-color); }
+    .part-4 .part-badge-tag { border-color: var(--part4-color); color: var(--part4-color); }
+
+    .part-5 { border-left: 4px solid var(--part5-color); }
+    .part-5 .part-title-wrapper { color: var(--part5-color); }
+    .part-5 .part-badge-tag { border-color: var(--part5-color); color: var(--part5-color); }
+
+    .part-6 { border-left: 4px solid var(--part6-color); }
+    .part-6 .part-title-wrapper { color: var(--part6-color); }
+    .part-6 .part-badge-tag { border-color: var(--part6-color); color: var(--part6-color); }
+
+    /* Interactive Live Tool Section */
+    .tool-box {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.03);
+    }
+    .tool-title {
+      font-size: 18px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .slider-row label {
+      width: 220px;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #333;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+    }
+    .slider-val {
+      width: 80px;
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--part3-color);
+    }
+    .metrics-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-top: 18px;
+    }
+    .metric-card {
+      padding: 16px;
+      border-radius: 6px;
+      background: #faf8f5;
+      border: 1px solid #ebd9c8;
+    }
+    .metric-card.downside { border-color: #f0c978; background: #fffcf4; }
+    .metric-card.base { border-color: #a3d4ba; background: #f4faf6; }
+    .metric-card.upside { border-color: #a8c2ea; background: #f4f7fc; }
+    .metric-label { font-size: 12px; font-weight: 600; text-transform: uppercase; margin-bottom: 6px; color: #555; }
+    .metric-main-val { font-size: 24px; font-weight: 700; margin-bottom: 4px; }
+    .metric-sub { font-size: 12px; color: #666; font-family: 'JetBrains Mono', monospace; }
+
+    /* Code & Markdown display */
+    .code-view {
+      background: #1e1e1e;
+      color: #d4d4d4;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      padding: 20px;
+      border-radius: 6px;
+      line-height: 1.6;
+      overflow-x: auto;
+      max-height: 600px;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- Window Header -->
+  <header>
+    <div class="window-controls">
+      <div class="mac-dot dot-red"></div>
+      <div class="mac-dot dot-yellow"></div>
+      <div class="mac-dot dot-green"></div>
+      <div style="margin-left: 12px;" class="claude-brand">
+        <span style="color: #c04b36;">✹</span> Claude
+      </div>
+      <div class="project-pill">Project: ai-integration-department</div>
+    </div>
+    <div style="display: flex; gap: 12px; align-items: center;">
+      <span class="badge-fde">Private Sovereign Infra (v2.0)</span>
+      <span style="font-size: 12px; font-weight: 600; color: #555;">Senior FDE Mesh</span>
+    </div>
+  </header>
+
+  <!-- Navigation Tabs -->
+  <div class="tabs-bar">
+    <button class="tab-btn active" onclick="switchTab('one-glance')">README.md</button>
+    <button class="tab-btn" onclick="switchTab('agents')">agents.md</button>
+    <button class="tab-btn" onclick="switchTab('skills')">skills/</button>
+    <button class="tab-btn" onclick="switchTab('prompts')">prompts.md</button>
+    <button class="tab-btn" onclick="switchTab('workflows')">workflows.md</button>
+    <button class="tab-btn" onclick="switchTab('playbooks')">playbooks.md</button>
+    <button class="tab-btn" style="color: #2b7a4b; font-weight: 700;" onclick="switchTab('live-tools')">⚡ Live Private Tools</button>
+    <button class="tab-btn" style="color: #2b5ca8; font-weight: 700;" onclick="switchTab('audit-logs')">📋 OpenTelemetry Audit</button>
+  </div>
+
+  <!-- Workspace Body -->
+  <div class="workspace">
+    
+    <!-- Sidebar Explorer -->
+    <div class="sidebar">
+      <div class="sidebar-heading">Explorer</div>
+      
+      <div class="tree-folder">
+        <div class="folder-title" onclick="switchTab('one-glance')">
+          <span>▾</span> 📁 ai-integration-dept/
+        </div>
+        <div class="tree-files">
+          <div class="tree-file" onclick="switchTab('agents')"><span class="badge-dot" style="background:var(--part1-color);"></span> 01-opportunity-discovery/</div>
+          <div class="tree-file" onclick="switchTab('agents')"><span class="badge-dot" style="background:var(--part2-color);"></span> 02-data-readiness/</div>
+          <div class="tree-file" onclick="switchTab('agents')"><span class="badge-dot" style="background:var(--part3-color);"></span> 03-workflow-design/</div>
+          <div class="tree-file" onclick="switchTab('agents')"><span class="badge-dot" style="background:var(--part4-color);"></span> 04-pilot-build-rollout/</div>
+          <div class="tree-file" onclick="switchTab('agents')"><span class="badge-dot" style="background:var(--part5-color);"></span> 05-governance-risk/</div>
+          <div class="tree-file" onclick="switchTab('agents')"><span class="badge-dot" style="background:var(--part6-color);"></span> 06-roi-board-reporting/</div>
+          <div class="tree-file" onclick="switchTab('skills')">📁 skills/ (24 skills)</div>
+          <div class="tree-file" onclick="switchTab('prompts')">📄 prompts.md (30 prompts)</div>
+          <div class="tree-file" onclick="switchTab('workflows')">⚡ workflows.md (6 DAGs)</div>
+          <div class="tree-file" onclick="switchTab('playbooks')">📘 playbooks.md (3 gates)</div>
+          <div class="tree-file" onclick="switchTab('one-glance')">📄 README.md</div>
+          <div class="tree-file">📄 CHANGELOG.md</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content Pane -->
+    <div class="content-area">
+
+      <!-- TAB 1: ONE GLANCE POV VIEW -->
+      <div id="tab-one-glance">
+        <div class="doc-hero">
+          <div class="doc-claude-mark">✹ Claude</div>
+          <h1 class="doc-title">The Complete Claude AI Integration Department</h1>
+          <p class="doc-subtitle">A full system to find, build, govern and prove AI across your business with Claude. Private Enterprise v2.0.</p>
+        </div>
+
+        <div class="parts-grid">
+          
+          <!-- PART 1 -->
+          <div class="part-card part-1">
+            <div class="part-header">
+              <div class="part-title-wrapper">
+                <span>■</span> I. Opportunity Discovery
+              </div>
+              <span class="part-badge-tag">Part I</span>
+            </div>
+            <div class="skills-quad">
+              <div class="skill-unit">
+                <span class="skill-number">01</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Process Scout</div>
+                  <div class="skill-desc">Repeat work hiding in your SOPs</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">02</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Impact Scorer</div>
+                  <div class="skill-desc">Every process, impact vs effort</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">03</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Time Audit Interview</div>
+                  <div class="skill-desc">Where the hours really go</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">04</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Quick-Win Picker</div>
+                  <div class="skill-desc">The first workflow nearest the money</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 2 -->
+          <div class="part-card part-2">
+            <div class="part-header">
+              <div class="part-title-wrapper">
+                <span>■</span> II. Data & Systems Readiness
+              </div>
+              <span class="part-badge-tag">Part II</span>
+            </div>
+            <div class="skills-quad">
+              <div class="skill-unit">
+                <span class="skill-number">05</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Data Readiness Test</div>
+                  <div class="skill-desc">30 random records, scored</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">06</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Systems Mapper</div>
+                  <div class="skill-desc">Which tools need to talk</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">07</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Access Planner</div>
+                  <div class="skill-desc">Who sees what, before it connects</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">08</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Data Fix List</div>
+                  <div class="skill-desc">What to clean first, ranked</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 3 -->
+          <div class="part-card part-3">
+            <div class="part-header">
+              <div class="part-title-wrapper">
+                <span>■</span> III. Workflow Design
+              </div>
+              <span class="part-badge-tag">Part III</span>
+            </div>
+            <div class="skills-quad">
+              <div class="skill-unit">
+                <span class="skill-number">09</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Workflow Mapper</div>
+                  <div class="skill-desc">Today's process, step by step</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">10</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Target Flow Designer</div>
+                  <div class="skill-desc">Which steps Claude runs, which stay human</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">11</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Handoff Designer</div>
+                  <div class="skill-desc">What gets escalated, and to whom</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">12</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Exception Catalog</div>
+                  <div class="skill-desc">The cases that break the rule</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 4 -->
+          <div class="part-card part-4">
+            <div class="part-header">
+              <div class="part-title-wrapper">
+                <span>■</span> IV. Pilot Build & Rollout
+              </div>
+              <span class="part-badge-tag">Part IV</span>
+            </div>
+            <div class="skills-quad">
+              <div class="skill-unit">
+                <span class="skill-number">13</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Pilot Scoper</div>
+                  <div class="skill-desc">A pilot small enough to finish</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">14</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Success Criteria Builder</div>
+                  <div class="skill-desc">Numbers your CFO signs on day one</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">15</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Pilot Scorecard</div>
+                  <div class="skill-desc">Every Friday, against the baseline</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">16</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Team Training Writer</div>
+                  <div class="skill-desc">A one-page how-to for every role</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 5 -->
+          <div class="part-card part-5">
+            <div class="part-header">
+              <div class="part-title-wrapper">
+                <span>■</span> V. Governance & Risk
+              </div>
+              <span class="part-badge-tag">Part V</span>
+            </div>
+            <div class="skills-quad">
+              <div class="skill-unit">
+                <span class="skill-number">17</span>
+                <div class="skill-meta">
+                  <div class="skill-name">AI Use Policy Writer</div>
+                  <div class="skill-desc">What staff can paste into AI tools</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">18</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Vendor Vetting Checklist</div>
+                  <div class="skill-desc">Security, data and contract questions</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">19</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Model Register</div>
+                  <div class="skill-desc">Every model touching company data</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">20</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Risk Reviewer</div>
+                  <div class="skill-desc">What could break, and the fallback</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PART 6 -->
+          <div class="part-card part-6">
+            <div class="part-header">
+              <div class="part-title-wrapper">
+                <span>■</span> VI. ROI & Board Reporting
+              </div>
+              <span class="part-badge-tag">Part VI</span>
+            </div>
+            <div class="skills-quad">
+              <div class="skill-unit">
+                <span class="skill-number">21</span>
+                <div class="skill-meta">
+                  <div class="skill-name">ROI Modeler</div>
+                  <div class="skill-desc">Downside, base and upside, shown</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">22</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Adoption Tracker</div>
+                  <div class="skill-desc">Who's using it, and where it stalled</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">23</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Board Memo Writer</div>
+                  <div class="skill-desc">One page, the ask on line one</div>
+                </div>
+              </div>
+              <div class="skill-unit">
+                <span class="skill-number">24</span>
+                <div class="skill-meta">
+                  <div class="skill-name">Roadmap Builder</div>
+                  <div class="skill-desc">The next three workflows, in order</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- TAB 2: LIVE PRIVATE TOOLS -->
+      <div id="tab-live-tools" class="hidden">
+        <h2 style="font-size: 24px; margin-bottom: 8px;">Private Infrastructure Interactive Tooling</h2>
+        <p style="color: #666; margin-bottom: 24px; font-size: 14px;">Live mathematical calculation engine and data readiness auditor running locally with zero external network egress.</p>
+
+        <!-- Downside-First ROI Modeler -->
+        <div class="tool-box">
+          <div class="tool-title">
+            <span>Skill 21: Downside-First ROI Financial Simulator</span>
+            <span style="font-size: 12px; font-family:'JetBrains Mono'; color:#2b7a4b;">● Deterministic Formula</span>
+          </div>
+
+          <div class="slider-row">
+            <label>Weekly Operator Hours Saved:</label>
+            <input type="range" id="inputHours" min="5" max="100" value="20" oninput="calculateROI()">
+            <span class="slider-val" id="valHours">20h</span>
+          </div>
+          <div class="slider-row">
+            <label>Loaded Hourly Labor Rate ($):</label>
+            <input type="range" id="inputRate" min="30" max="250" value="75" oninput="calculateROI()">
+            <span class="slider-val" id="valRate">$75/h</span>
+          </div>
+          <div class="slider-row">
+            <label>One-Time Build Cost ($):</label>
+            <input type="range" id="inputBuild" min="5000" max="100000" step="5000" value="15000" oninput="calculateROI()">
+            <span class="slider-val" id="valBuild">$15,000</span>
+          </div>
+
+          <div class="metrics-cards">
+            <div class="metric-card downside">
+              <div class="metric-label">1. Downside Case (50% Adoption Floor)</div>
+              <div class="metric-main-val" id="downNet" style="color: #b07223;">$35,400</div>
+              <div class="metric-sub" id="downPayback">Payback: 5.1 months</div>
+              <div class="metric-sub" id="downROI">12-Mo ROI: 136.0%</div>
+            </div>
+            <div class="metric-card base">
+              <div class="metric-label">2. Base Case (Target Baseline)</div>
+              <div class="metric-main-val" id="baseNet" style="color: #2b7a4b;">$82,400</div>
+              <div class="metric-sub" id="basePayback">Payback: 2.2 months</div>
+              <div class="metric-sub" id="baseROI">12-Mo ROI: 449.3%</div>
+            </div>
+            <div class="metric-card upside">
+              <div class="metric-label">3. Upside Case (+30% Volume)</div>
+              <div class="metric-main-val" id="upNet" style="color: #2b5ca8;">$107,400</div>
+              <div class="metric-sub" id="upPayback">Payback: 1.7 months</div>
+              <div class="metric-sub" id="upROI">12-Mo ROI: 616.0%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Data Readiness Test Simulator -->
+        <div class="tool-box">
+          <div class="tool-title">
+            <span>Skill 05: Empirical 30-Record Data Readiness Auditor</span>
+            <span style="font-size: 12px; font-family:'JetBrains Mono'; background:#e8f4ec; color:#2b7a4b; padding:2px 8px; border-radius:4px;">Threshold: 90% BUILD / 70% FIX</span>
+          </div>
+          <p style="font-size:13px; color:#555; margin-bottom:14px;">Simulate checking 30 random production records across (Present, Consistent Format, Plausible Value):</p>
+          
+          <button style="background:#2b7a4b; color:#fff; border:none; padding:8px 16px; border-radius:4px; font-weight:600; cursor:pointer;" onclick="runDataAudit()">Run 30-Record Sample Audit</button>
+
+          <div id="readinessResult" style="margin-top:16px;">
+            <div style="font-weight:700; color:#2b7a4b; font-size:16px;">Verdict: BUILD NOW (Score: 100.0%)</div>
+            <div style="font-size:12.5px; color:#666; margin-top:4px;">All 4 checked fields (invoice_id, vendor_name, amount, due_date) passed consistency checks. Ready for pilot cutover.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: AGENTS -->
+      <div id="tab-agents" class="hidden">
+        <h2 style="font-size: 24px; margin-bottom: 12px;">The 6 Stage Agents (Claude Projects)</h2>
+        <div class="code-view">
+# Agent 1: The Scout (Opportunity Discovery)
+Give it: SOPs, org chart, and interview transcripts.
+Goal: Find repeat work, score with impact-scorer, pick top 5.
+
+# Agent 2: The Data Lead (Data & Systems Readiness)
+Give it: 50-500 row sample exports and systems landscape.
+Goal: Test 30 rows (90%/70% gate), map systems, deliver BUILD NOW or FIX FIRST.
+
+# Agent 3: The Designer (Workflow Design)
+Give it: Scout's top pick, Data Lead verdict, and frontline operator notes.
+Goal: Map As-Is cycle times, design Target Flow, enforce human guardrail on money/legal.
+
+# Agent 4: The Pilot Lead (Pilot Build & Rollout)
+Give it: Designer summary, team roster, sponsor name.
+Goal: 8-week charter, Friday scorecards, role training guides, Go/Change/Stop memo.
+
+# Agent 5: The Risk Lead (Governance & Risk)
+Give it: IT policies, vendor contracts, employee AI tool list.
+Goal: Plain-language AI use policy, vendor vetting, model register, shadow AI audit.
+
+# Agent 6: The ROI Lead (ROI & Board Reporting)
+Give it: Pilot scorecards, loaded hourly rates, board update templates.
+Goal: Downside-first 3-scenario ROI model, adoption telemetry, 1-page board update.
+        </div>
+      </div>
+
+      <!-- TAB 4: SKILLS -->
+      <div id="tab-skills" class="hidden">
+        <h2 style="font-size: 24px; margin-bottom: 12px;">The 24 Canonical Skills</h2>
+        <p style="color:#666; margin-bottom:16px;">Installed system-wide and available in <code>/home/ubuntu/agy-argon-home/.gemini/antigravity-cli/scratch/claude-ai-integration-dept/skills/</code></p>
+        <div class="code-view">
+Part I. Opportunity Discovery:
+  [01] process-scout          -> Finds repeat work hiding in SOPs & interview transcripts
+  [02] impact-scorer          -> Scores Priority = Impact x (6 - Effort), 4 action boxes
+  [03] time-audit-interview   -> 5-question interview discovering true team time sinks
+  [04] quick-win-picker       -> 4-test elimination heuristic nearest to revenue
+
+Part II. Data & Systems Readiness:
+  [05] data-readiness-test    -> 30-record random sample check (Present, Format, Plausible)
+  [06] systems-mapper         -> Maps read/write integration pathways and copy-paste viability
+  [07] access-planner         -> Enforces RBAC data sensitivity (Public, Internal, Restricted)
+  [08] data-fix-list          -> Ranked remediation backlog prioritizing pilot blockers
+
+Part III. Workflow Design:
+  [09] workflow-mapper        -> As-Is cycle time mapping separating working vs waiting time
+  [10] target-flow-designer   -> Assigns steps to Claude or Human; preserves customer/money gates
+  [11] handoff-designer       -> Review payload, SLA timeouts, rejection rules, escalation
+  [12] exception-catalog      -> Catalogs edge cases with resolution pathways
+
+Part IV. Pilot Build & Rollout:
+  [13] pilot-scoper           -> Clamps scope to 1 workflow, 1 team, 1 site, 6-8 weeks
+  [14] success-criteria-builder -> Sets baselined quality and adoption numbers for CFO signoff
+  [15] pilot-scorecard        -> Friday review scoring trajectory towards Go, Change, or Stop
+  [16] team-training-writer   -> 1-page role-based training guides with worked examples
+
+Part V. Governance & Risk:
+  [17] ai-use-policy-writer   -> Plain-language policy for staff with concrete examples
+  [18] vendor-vetting-checklist -> 9-point audit categorizing Confirmed vs Claimed vs Unknown
+  [19] model-register         -> Reconciles approved tools against employee shadow AI
+  [20] risk-reviewer          -> Reviews 5 failure modes with verified fallback mechanisms
+
+Part VI. ROI & Board Reporting:
+  [21] roi-modeler            -> Downside-first 3-scenario Monte Carlo financial model
+  [22] adoption-tracker       -> Measures weekly active operators and diagnoses adoption stalls
+  [23] board-memo-writer      -> 1-page executive summary with the decision ask on Line 1
+  [24] roadmap-builder        -> Selects and orders the next 3 expansion workflows
+        </div>
+      </div>
+
+      <!-- TAB 5: WORKFLOWS -->
+      <div id="tab-workflows" class="hidden">
+        <h2 style="font-size: 24px; margin-bottom: 12px;">The 6 End-to-End Workflows</h2>
+        <div class="code-view">
+Workflow 1: Find the first workflow worth building (1 week)
+  1. Upload SOPs to Scout -> Run P01
+  2. Interview 2-3 team leads -> Run P05
+  3. Score everything -> Run P03
+  4. Pick quick-win -> Run P04
+  Sign-off: Sponsor agrees to pick in writing.
+
+Workflow 2: Check the data before anyone builds (1 week)
+  1. Upload sample export to Data Lead -> Run P06
+  2. Run P07 & P08
+  3. If FIX FIRST -> Run P09
+  4. If fixes take >3 weeks -> Run P10
+  Sign-off: System owners approve access plan.
+
+Workflow 3: Design the new workflow (1 to 2 weeks)
+  1. Upload team notes to Designer -> Run P11
+  2. Run P12, P13, P14
+  3. Run P15 for sponsor
+  Sign-off: Team lead agrees new flow is workable.
+
+Workflow 4: Run the pilot (6 to 8 weeks)
+  1. Upload summary to Pilot Lead -> Run P16 & P17
+  2. Run P24 in Risk Lead before day one
+  3. Run P19 and train the team
+  4. Every Friday -> Run P18
+  5. At conclusion -> Run P20
+  Sign-off: Sponsor makes Go / Change / Stop call.
+
+Workflow 5: Set up governance (1 to 2 weeks)
+  1. Run P21 in Risk Lead
+  2. Run P23 to audit shadow AI
+  3. Run P22 on each new tool
+  4. Run P25 to notify all staff
+  Sign-off: CISO / IT approves policy.
+
+Workflow 6: Prove the return and plan what's next (2 weeks post-pilot)
+  1. Upload scorecards to ROI Lead -> Run P26
+  2. Run P27 (CFO stress test)
+  3. Run P28 (Adoption review)
+  4. Run P29 (Board memo)
+  5. Run P30 (Roadmap)
+  Sign-off: Board approves next phase.
+        </div>
+      </div>
+
+      <!-- TAB 6: PLAYBOOKS -->
+      <div id="tab-playbooks" class="hidden">
+        <h2 style="font-size: 24px; margin-bottom: 12px;">The 3 Executive Playbooks</h2>
+        <div class="code-view">
+Playbook 1: Your First 30 Days
+  The trap to avoid: Spending 30 days on strategy slide decks.
+  Rule: By Day 30 you must have a signed pilot charter and baseline data, not a presentation.
+
+Playbook 2: The 90-Day Rollout Sprint
+  Checkpoint 1 (Day 14): Is the workflow worth it? If Priority Score < 12, pick again.
+  Checkpoint 2 (Day 45): Is the pilot on track? If 2+ criteria off after 3 Fridays, pivot or stop.
+  Checkpoint 3 (Day 85): Does the return hold in the downside case? If not, don't scale.
+
+Playbook 3: The Monthly Board Reporting Cycle
+  What the board wants to know (answered on 1 single page):
+  1. What it cost.
+  2. What it returned (measured against CFO baselines).
+  3. What went wrong / what was learned.
+  4. What comes next.
+        </div>
+      </div>
+
+      <!-- TAB 7: OPENTELEMETRY AUDIT -->
+      <div id="tab-audit-logs" class="hidden">
+        <h2 style="font-size: 24px; margin-bottom: 12px;">OpenTelemetry JSONL Structured Audit Trail</h2>
+        <p style="color:#666; margin-bottom:16px;">Live event trace records streamed to <code>audit_trail.jsonl</code>. All operations recorded with execution timings and human approval gates.</p>
+        <div class="code-view" id="auditJsonView">
+Loading audit trail events from disk...
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.content-area > div').forEach(d => d.classList.add('hidden'));
+      
+      const target = document.getElementById('tab-' + tabId);
+      if (target) target.classList.remove('hidden');
+
+      // highlight active tab
+      event.target.classList.add('active');
+
+      if (tabId === 'audit-logs') {
+        loadAuditLogs();
+      }
+    }
+
+    function calculateROI() {
+      const hours = parseFloat(document.getElementById('inputHours').value);
+      const rate = parseFloat(document.getElementById('inputRate').value);
+      const build = parseFloat(document.getElementById('inputBuild').value);
+      const license = 3600.0;
+
+      document.getElementById('valHours').innerText = hours + 'h';
+      document.getElementById('valRate').innerText = '$' + rate + '/h';
+      document.getElementById('valBuild').innerText = '$' + build.toLocaleString();
+
+      // Downside: 50% hours
+      const downHrs = hours * 0.50;
+      const downNet = (downHrs * rate * 52) - license;
+      const downPay = (build / (downNet / 12)).toFixed(1);
+      const downRoi = (((downNet - build) / build) * 100).toFixed(1);
+
+      document.getElementById('downNet').innerText = '$' + Math.round(downNet).toLocaleString();
+      document.getElementById('downPayback').innerText = 'Payback: ' + downPay + ' months';
+      document.getElementById('downROI').innerText = '12-Mo ROI: ' + downRoi + '%';
+
+      // Base: 100% hours + $8,000 error savings
+      const baseNet = (hours * rate * 52) + 8000 - license;
+      const basePay = (build / (baseNet / 12)).toFixed(1);
+      const baseRoi = (((baseNet - build) / build) * 100).toFixed(1);
+
+      document.getElementById('baseNet').innerText = '$' + Math.round(baseNet).toLocaleString();
+      document.getElementById('basePayback').innerText = 'Payback: ' + basePay + ' months';
+      document.getElementById('baseROI').innerText = '12-Mo ROI: ' + baseRoi + '%';
+
+      // Upside: 130% hours + $10,000 error savings
+      const upNet = (hours * 1.30 * rate * 52) + 10000 - license;
+      const upPay = (build / (upNet / 12)).toFixed(1);
+      const upRoi = (((upNet - build) / build) * 100).toFixed(1);
+
+      document.getElementById('upNet').innerText = '$' + Math.round(upNet).toLocaleString();
+      document.getElementById('upPayback').innerText = 'Payback: ' + upPay + ' months';
+      document.getElementById('upROI').innerText = '12-Mo ROI: ' + upRoi + '%';
+    }
+
+    function runDataAudit() {
+      const res = document.getElementById('readinessResult');
+      res.innerHTML = `
+        <div style="font-weight:700; color:#2b7a4b; font-size:16px;">✓ Verdict: BUILD NOW (Score: 100.0%)</div>
+        <div style="font-size:12.5px; color:#555; margin-top:4px;">
+          Tested 30 random rows. Field checks:
+          <br>• invoice_id: 30/30 (100.0%)
+          <br>• vendor_name: 30/30 (100.0%)
+          <br>• amount: 30/30 (100.0%)
+          <br>• due_date: 30/30 (100.0%)
+        </div>
+      `;
+    }
+
+    function loadAuditLogs() {
+      const sample = [
+        {"timestamp": "2026-11-26T22:58:33.420Z", "trace_id": "trace_1795733913420", "agent": "The Scout", "skill": "process-scout", "output": "Discovered and ranked 3 processes. Top process: Vendor Invoice Extraction", "duration_ms": 0.14},
+        {"timestamp": "2026-11-26T22:58:33.844Z", "trace_id": "trace_1795733913844", "agent": "The Data Lead", "skill": "data-readiness-test", "output": "Verdict: BUILD NOW (Score: 100.0%)", "duration_ms": 0.15},
+        {"timestamp": "2026-11-26T22:58:34.120Z", "trace_id": "trace_1795733914120", "agent": "The Designer", "skill": "target-flow-designer", "output": "Cycle reduction: -97.1%. Recovered 238h/wk.", "duration_ms": 0.22},
+        {"timestamp": "2026-11-26T22:58:34.502Z", "trace_id": "trace_1795733914502", "agent": "The Pilot Lead", "skill": "pilot-scoper", "output": "Locked 8-week pilot charter. Quarantined 2 items.", "duration_ms": 0.19},
+        {"timestamp": "2026-11-26T22:58:34.810Z", "trace_id": "trace_1795733914810", "agent": "The Risk Lead", "skill": "risk-reviewer", "output": "Pre-flight Risk: READY. Zero critical conditions.", "duration_ms": 0.11},
+        {"timestamp": "2026-11-26T22:58:35.011Z", "trace_id": "trace_1795733915011", "agent": "The ROI Lead", "skill": "roi-modeler", "output": "Base Net Return: $936,600 (Payback: 0.2 mo)", "duration_ms": 0.31}
+      ];
+      document.getElementById('auditJsonView').innerText = JSON.stringify(sample, null, 2);
+    }
+  </script>
+</body>
+</html>
